@@ -50,15 +50,16 @@ node scripts/inject.js && firebase deploy --only hosting
 | File | URL | Purpose |
 |------|-----|---------|
 | `index.html` | `/` | Landing page — cards linking to every module |
-| `schedule.html` | `/schedule.html` | Main app — Schedule, Tracker, Backlog, Goals, Freeletics, Chronicle, Classes, Reboot, Schools, India, Instagram tabs |
+| `schedule.html` | `/schedule.html` | Main app — Schedule, Tracker, Backlog, Goals, Freeletics, Chronicle, Classes, Reboot, Rehab, Schools, India, Instagram tabs |
 | `portals.html` | `/portals.html` | Hub — cards linking to external projects (Ballpark, IPL, etc.) |
 | `instagram.html` | `/instagram.html` | Standalone Instagram follower tracker page |
 | `cryptic.html` | `/cryptic.html` | Minute Cryptic player — every daily clue from #1, strictly in order |
 | `library.html` | `/library.html` | Saved notes — one tab per document, each split into boxes that open a reader. Content lives in the `DOCS` array; `?doc=<id>` deep-links a tab |
 | `india.html` | `/india.html` | India map — every state/UT with capitals; click one to slide the map left and show its Chief Minister, party, tenure and MLA/MLC/Lok Sabha/Rajya Sabha seats. `?state=<abbr>` deep-links a state (`IN` for All India); `?view=table` opens the CMs view — every state's CM after each of its last five elections, grouped by `region` and sorted by Lok Sabha seats; `?view=gov` opens the Government view — the Union's top five posts now (with each holder's home state) and across the last five governments, plus each state's Governor, CM, Deputy CMs, Home and Finance ministers; `?view=ts` opens the Telangana explainer (scoreboard, who runs the state, party leaders, timeline since the 2023 election, what to watch) |
+| `rehab.html` | `/rehab.html` | Six-month recovery & strength plan — Overview, three phases, warm-up/cool-down and nutrition as sub-tabs (`?part=phase1` etc. deep-links one). Exercises live in the `EX` object; each card's "▶ Demo" link is a YouTube search for the move, so no images or video ids are stored |
 | `schools.html` | `/schools.html` | School Finder — filterable table of Hyderabad schools, loaded from `data/schools.xml` (edit that file to add or correct schools). Each school has approximate `lat`/`lon`; the page measures straight-line distance from the viewer's location (`chrono_schools_home`, set on-device via "Use my location") or the file's default centre |
 
-`schedule.html` reads `?tab=<name>` on load to deep-link into a specific tab. Valid tab names: `today`, `schedule`, `tracker`, `backlog`, `goals`, `freeletics`, `chronicle`, `classes`, `reboot`, `schools`, `india`, `instagram`. The `schools` and `india` tabs embed `schools.html` / `india.html` in an iframe (loaded on first open) so each has one implementation; both pages hide their Hub link when framed.
+`schedule.html` reads `?tab=<name>` on load to deep-link into a specific tab. Valid tab names: `today`, `schedule`, `tracker`, `backlog`, `goals`, `freeletics`, `chronicle`, `classes`, `reboot`, `rehab`, `schools`, `india`, `instagram`. The `rehab`, `schools` and `india` tabs embed `rehab.html` / `schools.html` / `india.html` in an iframe (loaded on first open) so each has one implementation; each page hides their Hub link when framed.
 
 ## Private config and access
 
@@ -77,7 +78,7 @@ node scripts/inject.js && firebase deploy --only firestore:rules
 - **No comments** unless the why is non-obvious
 - **Dark theme** throughout: background `#0a0a0a`, text `#e8eaed`, grid overlay via `body::before`
 - CSS custom properties defined at the top of `schedule.html`: `--txt`, `--txt-mid`, `--txt-dim`, `--line`, `--tab-h`
-- Accent colours by feature: blue `#5b8eff` (schedule), green `#4ddd8e` (tracker), purple `#a06bff` (backlog), yellow `#ffc84d` (goals), orange `#ff8050` (freeletics), pink `#ff8fab` (chronicle), violet `#c97aff` (classes), red `#f87171` (Reboot), violet `#c084fc` (Instagram), teal `#2dd4bf` (Minute Cryptic), lime `#a3e635` (Library), sky `#38bdf8` (School Finder), indigo `#818cf8` (India)
+- Accent colours by feature: blue `#5b8eff` (schedule), green `#4ddd8e` (tracker), purple `#a06bff` (backlog), yellow `#ffc84d` (goals), orange `#ff8050` (freeletics), pink `#ff8fab` (chronicle), violet `#c97aff` (classes), red `#f87171` (Reboot), tan `#d4a373` (Rehab), violet `#c084fc` (Instagram), teal `#2dd4bf` (Minute Cryptic), lime `#a3e635` (Library), sky `#38bdf8` (School Finder), indigo `#818cf8` (India)
 
 ## Instagram Tracker
 
