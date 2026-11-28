@@ -626,6 +626,11 @@ td.cls-adj { padding: 0 16px; vertical-align: middle; }
 }
 
 /* ══════════════════════════════════════════════════════
+   REHAB TAB  (embeds rehab.html)
+══════════════════════════════════════════════════════ */
+.rh-frame { flex: 1; width: 100%; border: 0; background: #0a0a0a; }
+
+/* ══════════════════════════════════════════════════════
    SCHOOL FINDER TAB  (embeds schools.html)
 ══════════════════════════════════════════════════════ */
 .sf-frame { flex: 1; width: 100%; border: 0; background: #0a0a0a; }
@@ -2235,6 +2240,7 @@ const FIREBASE_CONFIG = {
     <button class="tab-btn"        id="btn-chronicle"   onclick="switchTab('chronicle')">Chronicle</button>
     <button class="tab-btn"        id="btn-classes"     onclick="switchTab('classes')">Classes</button>
     <button class="tab-btn"        id="btn-reboot"      onclick="switchTab('reboot')">Reboot</button>
+    <button class="tab-btn"        id="btn-rehab"       onclick="switchTab('rehab')">Rehab</button>
     <button class="tab-btn"        id="btn-schools"     onclick="switchTab('schools')">Schools</button>
     <button class="tab-btn"        id="btn-india"       onclick="switchTab('india')">India</button>
     <button class="tab-btn"        id="btn-instagram"   onclick="switchTab('instagram')">Instagram</button>
@@ -2477,6 +2483,11 @@ const FIREBASE_CONFIG = {
         <button onclick="rbTimerStop()">Stop</button>
       </div>
     </div>
+  </div>
+
+  <!-- ── Rehab panel ─────────────────── -->
+  <div id="panel-rehab" class="panel">
+    <iframe class="rh-frame" id="rh-frame" title="Six-month recovery and strength plan"></iframe>
   </div>
 
   <!-- ── School Finder panel ─────────── -->
@@ -2993,6 +3004,7 @@ function switchTab(name) {
   if (name === 'classes')   buildClasses();
   if (name === 'instagram') buildInstagram();
   if (name === 'reboot')    renderReboot();
+  if (name === 'rehab'   && !document.getElementById('rh-frame').src) document.getElementById('rh-frame').src = 'rehab.html';
   if (name === 'schools' && !document.getElementById('sf-frame').src) document.getElementById('sf-frame').src = 'schools.html';
   if (name === 'india'   && !document.getElementById('in-frame').src) document.getElementById('in-frame').src = 'india.html';
   if (name === 'chronicle') { renderChronicle(); renderChronicleCalendar(); }
@@ -7357,7 +7369,7 @@ function initApp() {
   renderToday();
   setInterval(renderToday, 60_000);
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  if (urlTab && ['today','tracker','backlog','goals','freeletics','chronicle','classes','reboot','schools','india','instagram'].includes(urlTab)) switchTab(urlTab);
+  if (urlTab && ['today','tracker','backlog','goals','freeletics','chronicle','classes','reboot','rehab','schools','india','instagram'].includes(urlTab)) switchTab(urlTab);
 }
 
 if (_fbConfigured) {

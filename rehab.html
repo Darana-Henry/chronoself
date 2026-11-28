@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehab — ChronoSelf</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent: #d4a373;
+  --accent-soft: rgba(212,163,115,0.10);
+  --accent-line: rgba(212,163,115,0.40);
+  --warn: #f87171;
+  --txt: #e8eaed;
+  --txt-mid: #9aa0a6;
+  --txt-dim: #5f6368;
+  --line: rgba(255,255,255,0.08);
+}
+
+html, body {
+  min-height: 100%;
+  background: #0a0a0a;
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.page { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 72px 24px 64px; }
+
+.back-link {
+  position: fixed; top: 20px; left: 24px; z-index: 10;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--txt-dim); text-decoration: none; transition: color 0.15s;
+}
+.back-link:hover { color: var(--txt-mid); }
+.back-link svg { width: 14px; height: 14px; }
+.embedded .back-link { display: none; }
+.embedded .page { padding-top: 28px; }
+
+.header { text-align: center; margin-bottom: 28px; }
+.title {
+  font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -1px;
+  background: linear-gradient(135deg, #e8eaed 30%, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 8px;
+}
+.subtitle { font-size: 14px; color: var(--txt-dim); letter-spacing: 0.3px; max-width: 620px; margin: 0 auto; }
+
+.parts {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px 0; margin-bottom: 28px;
+  background: rgba(10,10,10,0.92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.parts::-webkit-scrollbar { display: none; }
+.part-btn {
+  flex-shrink: 0; white-space: nowrap; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--txt-mid); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.part-btn:hover { color: var(--txt); border-color: var(--accent-line); }
+.part-btn.active { color: #0a0a0a; background: var(--accent); border-color: var(--accent); }
+
+.part { display: none; }
+.part.active { display: block; }
+
+.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+h2 { font-size: clamp(24px, 4vw, 34px); font-weight: 700; letter-spacing: -0.6px; line-height: 1.1; margin-bottom: 6px; }
+.lede { font-size: 13px; color: var(--txt-mid); padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 16px; font-weight: 700; margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+h3::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--accent); align-self: center; }
+h3 small { font-size: 12px; font-weight: 500; color: var(--txt-dim); }
+p { font-size: 14px; color: #c9cdd2; margin-bottom: 12px; }
+strong { color: var(--txt); }
+
+.note {
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 20px; font-size: 14px; color: #d6d9dd;
+}
+.note strong { color: var(--accent); }
+
+.flag {
+  background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.35); border-radius: 12px;
+  padding: 16px 20px; margin: 26px 0;
+}
+.flag h4 { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--warn); margin-bottom: 6px; }
+.flag p { margin: 0; }
+
+.phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 8px 0 24px; }
+.phase {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px; cursor: pointer; text-align: left; font: inherit; color: inherit;
+  transition: border-color 0.15s;
+}
+.phase:hover { border-color: var(--accent-line); }
+.phase-tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.phase-name { font-size: 17px; font-weight: 700; margin: 2px 0; }
+.phase-when { font-size: 12px; color: var(--txt-dim); margin-bottom: 8px; }
+.phase-desc { font-size: 13px; color: var(--txt-mid); line-height: 1.5; }
+
+ul.list { list-style: none; margin: 4px 0 18px; }
+ul.list li { position: relative; padding: 8px 0 8px 22px; font-size: 14px; color: #c9cdd2; border-bottom: 1px dashed var(--line); }
+ul.list li:last-child { border-bottom: none; }
+ul.list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.ex {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 3px;
+}
+.ex-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ex-num { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.ex-demo {
+  font-size: 11px; font-weight: 600; color: var(--txt-dim); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.ex-demo:hover { color: var(--accent); border-color: var(--accent-line); }
+.ex-name { font-size: 15px; font-weight: 700; }
+.ex-sets { font-size: 12px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ex-note { font-size: 13px; color: var(--txt-mid); line-height: 1.5; margin-top: 3px; }
+
+.quote { margin: 30px 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; font-size: 18px; font-style: italic; color: var(--accent); }
+
+.foot { margin-top: 40px; font-size: 12px; color: var(--txt-dim); text-align: center; }
+
+@media (max-width: 600px) {
+  .page { padding: 60px 16px 48px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<a class="back-link" href="portals.html">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+  </svg>
+  Hub
+</a>
+
+<div class="page">
+  <header class="header">
+    <h1 class="title">Six-Month Recovery &amp; Strength</h1>
+    <p class="subtitle">A staged return to training around a tight lower back and two cranky knees. Three phases, plus a daily mobility ritual.</p>
+  </header>
+
+  <nav class="parts" id="parts">
+    <button class="part-btn active" data-part="overview">Overview</button>
+    <button class="part-btn" data-part="phase1">I · Rehab</button>
+    <button class="part-btn" data-part="phase2">II · Strength</button>
+    <button class="part-btn" data-part="phase3">III · Conditioning</button>
+    <button class="part-btn" data-part="daily">Warm-up &amp; Cool-down</button>
+    <button class="part-btn" data-part="nutrition">Nutrition</button>
+  </nav>
+
+  <section class="part active" id="part-overview">
+    <div class="note"><strong>Read this first.</strong> This is a conservative starting framework, not a prescription. With active back pain and bilateral knee pain, get assessed in person by a physiotherapist <em>before</em> starting.</div>
+
+    <div class="eyebrow">The plan</div>
+    <h2>Six months. Three phases.</h2>
+    <p class="lede">Click a phase to open it.</p>
+
+    <div class="phases">
+      <button class="phase" data-go="phase1"><div class="phase-tag">Phase I</div><div class="phase-name">Rehab &amp; Foundation</div><div class="phase-when">Months 1–2</div><div class="phase-desc">Fix the back. Calm the knees. Build a daily movement habit. No heavy loading, no deep squats.</div></button>
+      <button class="phase" data-go="phase2"><div class="phase-tag">Phase II</div><div class="phase-name">Strength</div><div class="phase-when">Months 3–4</div><div class="phase-desc">Reintroduce dumbbells and bodyweight. Relearn the hinge. Modified Freeletics circuits begin.</div></button>
+      <button class="phase" data-go="phase3"><div class="phase-tag">Phase III</div><div class="phase-name">Conditioning</div><div class="phase-when">Months 5–6</div><div class="phase-desc">Ramp intensity for fat loss and cardiovascular health. HIIT-style circuits, heavier compound lifts.</div></button>
+      <button class="phase" data-go="daily"><div class="phase-tag">Daily</div><div class="phase-name">Mobility Ritual</div><div class="phase-when">Every single day</div><div class="phase-desc">10-minute morning flow for the QL, hip flexors and thoracic spine. Non-negotiable in every phase.</div></button>
+    </div>
+
+    <h3>Why it's built this way</h3>
+    <p>Lower-back tightness often comes with an anterior pelvic tilt: the lumbar erectors and QL stay short and overworked while the glutes and deep core switch off. Extra weight around the waist makes it worse, and every kilo there is roughly <strong>4 kg of force through the knee</strong> in a squat.</p>
+    <p>So the back and the knees share a fix: strengthen the posterior chain, decompress the lumbar spine, and reduce abdominal mass. Weight loss is part of the knee rehab, not separate from it.</p>
+
+    <div class="flag" data-flag></div>
+  </section>
+
+  <section class="part" id="part-phase1">
+    <div class="eyebrow">Phase I · Months 1–2</div>
+    <h2>Rehab &amp; Foundation</h2>
+    <p class="lede">Reduce pain · restore mobility · wake up glutes and deep core · build a daily habit</p>
+    <div class="note"><strong>Not</strong> a goal this phase: any weight-loss number. Weight comes off as a side effect of moving daily and the changes in Nutrition.</div>
+
+    <h3>Weekly structure</h3>
+    <ul class="list">
+      <li><strong>Daily</strong> — 10-minute mobility flow, morning</li>
+      <li><strong>4× a week</strong> — 25–30 min strength and core, alternating Day A and Day B</li>
+      <li><strong>3–4× a week</strong> — 20–30 min low-impact cardio (brisk walk or stationary bike)</li>
+      <li><strong>1 full rest day</strong> — passive recovery only</li>
+    </ul>
+
+    <h3>Morning mobility flow <small>~10 min</small></h3>
+    <div class="grid" data-ex="mobility"></div>
+
+    <h3>Day A — Posterior chain &amp; core</h3>
+    <div class="grid" data-ex="dayA"></div>
+
+    <h3>Day B — Upper body &amp; core</h3>
+    <div class="grid" data-ex="dayB"></div>
+
+    <h3>Cardio</h3>
+    <p><strong>Walking</strong>, 20–30 minutes, 3–4× a week, brisk pace: no knee impact, decompresses the spine, improves hip mobility. Stationary bike is the second option. <strong>No running, jumping or stair climbing for these two months.</strong></p>
+
+    <h3>Squat &amp; bending modifications</h3>
+    <ul class="list">
+      <li><strong>Box / chair squat</strong> — sit back fully onto a sturdy chair, stand up. Keeps depth knee-friendly. 3 × 8–10.</li>
+      <li><strong>Wall sit</strong> — quad endurance with no knee shear. Add duration weekly.</li>
+      <li><strong>Supported squat</strong> — hold a doorframe, squat to chair height, assist with the arms. About 25% less knee load.</li>
+      <li><strong>Bending</strong> — always hinge at the hips with hands sliding down the thighs. Never round the lower back.</li>
+    </ul>
+
+    <div class="flag" data-flag></div>
+  </section>
+
+  <section class="part" id="part-phase2">
+    <div class="eyebrow">Phase II · Months 3–4</div>
+    <h2>Strength</h2>
+    <p class="lede">Reintroduce weights · relearn the hinge · begin modified circuits</p>
+    <div class="note"><strong>Entry check:</strong> back tightness is much reduced, you can bend to tie your shoes without sharp pain, and bodyweight squats to a chair are pain-free. If not, stay in Phase I. There's no medal for rushing.</div>
+
+    <h3>Weekly structure</h3>
+    <ul class="list">
+      <li><strong>4× a week</strong> strength — two upper, two lower (or full-body × 4)</li>
+      <li><strong>3× a week</strong> cardio — zone 2 plus one moderate session</li>
+      <li><strong>Daily</strong> mobility flow, carried over from Phase I</li>
+    </ul>
+
+    <h3>Lower body session</h3>
+    <div class="grid" data-ex="lower"></div>
+
+    <h3>Upper body session</h3>
+    <div class="grid" data-ex="upper"></div>
+
+    <div class="quote">The Romanian deadlift is the single best exercise for your lower back long-term.</div>
+
+    <h3>Bringing back Freeletics-style work</h3>
+    <p>One short circuit at the end of one session a week. Swap every jump for a step-up, every burpee for a walk-out (stand → hinge → walk hands to plank → walk back → stand), every deep squat for a box squat. Aim for <strong>8–10 minutes</strong> of circuit work. Add a second circuit session in month 4 if the joints are happy.</p>
+
+    <h3>Cardio</h3>
+    <p>Bike or elliptical intervals: 1 min moderate / 1 min easy × 10. Once a week, a longer 40–45 minute walk or ride. Still no running.</p>
+  </section>
+
+  <section class="part" id="part-phase3">
+    <div class="eyebrow">Phase III · Months 5–6</div>
+    <h2>Conditioning</h2>
+    <p class="lede">Ramp intensity · prioritise fat loss · build cardiovascular capacity</p>
+    <div class="note"><strong>Entry check:</strong> no pain, comfortable with every Phase II movement, weight trending down. If pain returns, drop back to Phase II and see a physio.</div>
+
+    <h3>Weekly structure</h3>
+    <ul class="list">
+      <li><strong>3× a week</strong> strength — full-body, heavier: 4–5 sets of 5–8 on the main lifts</li>
+      <li><strong>3× a week</strong> conditioning — HIIT-style circuits</li>
+      <li><strong>1 active recovery day</strong> — long walk or a full mobility session</li>
+    </ul>
+
+    <h3>Conditioning <small>30 s on / 30 s off × 10 rounds</small></h3>
+    <div class="grid" data-ex="conditioning"></div>
+
+    <h3>Strength — heavier now</h3>
+    <p>Main lifts move to <strong>4–5 sets of 5–8</strong>: goblet squat, RDL, row, press. Accessories stay at 8–12. Add weight only when you hit the top of the rep range with good form.</p>
+
+    <div class="flag"><h4>Still skip these</h4><p>Box jumps and high-impact plyometrics, unless the knees have been pain-free for 8+ weeks. Kettlebell swings give the same fat-loss benefit and are kinder to the joints.</p></div>
+  </section>
+
+  <section class="part" id="part-daily">
+    <div class="eyebrow">Every session</div>
+    <h2>Warm-up &amp; Cool-down</h2>
+    <p class="lede">Non-negotiable across all six months · QL, hip flexors and thoracic spine</p>
+
+    <h3>Warm-up <small>5 min</small></h3>
+    <div class="grid" data-ex="warmup"></div>
+
+    <h3>Cool-down <small>5–7 min</small></h3>
+    <div class="grid" data-ex="cooldown"></div>
+  </section>
+
+  <section class="part" id="part-nutrition">
+    <div class="eyebrow">The honest part</div>
+    <h2>Nutrition &amp; closing notes</h2>
+    <p class="lede">Roughly 80% diet, 20% training for fat loss · verify with a doctor or registered dietitian</p>
+
+    <div class="note">Training only gets you so far without the diet. A modest, sustainable deficit (300–500 kcal a day), high protein and fewer liquid calories will move the needle more than any training tweak.</div>
+
+    <h3>Starting principles</h3>
+    <ul class="list">
+      <li><strong>Protein</strong> — 1.6–2 g per kg of <em>target</em> bodyweight a day. Preserves muscle in a deficit and keeps you full. The biggest single lever.</li>
+      <li><strong>Calorie deficit</strong> — 300–500 kcal a day below maintenance; about 0.5 kg of fat loss a week.</li>
+      <li><strong>Liquid calories</strong> — audit these first: sugary drinks, juice, alcohol, milky coffees.</li>
+      <li><strong>Meal timing</strong> — matters less than the total. Protein at breakfast tends to cut hunger later.</li>
+      <li><strong>Processed food</strong> — reduce, don't ban. Whole foods are more filling per calorie.</li>
+    </ul>
+
+    <h3>See a physio first</h3>
+    <p>A hands-on assessment tells you whether the back issue is muscular, disc-related or SI-joint-related, and the right rehab differs for each. A 30-minute appointment saves months of guessing.</p>
+
+    <div class="flag" data-flag></div>
+  </section>
+
+  <p class="foot">Each <strong>▶ Demo</strong> link searches YouTube for that move, so you always get a current video.</p>
+</div>
+
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('embedded');
+
+const EX = {
+  mobility: [
+    ['01 · Mobility', 'Cat-Cow', '10 slow reps', 'Wakes up the spine without loading it. Exhale on the arch, inhale on the curl.'],
+    ['02 · Mobility', "Child's Pose with Side Reach", '30 s each side', 'Lengthens the QL directly. Walk the hands to one side to deepen it.'],
+    ['03 · Mobility', "World's Greatest Stretch", '5 each side', 'Hips, thoracic spine and hamstrings in one move. 3 seconds at each position.'],
+    ['04 · Mobility', '90/90 Hip Switches', '8 each side', 'Hip rotation with zero knee compression. Sit tall; don’t collapse the spine.'],
+    ['05 · Activation', 'Glute Bridge', '2 × 12', 'Squeeze hard at the top, hold 1 s, lower slowly.'],
+    ['06 · Core', 'Dead Bug', '2 × 8 each side', 'Deep core without spinal flexion. The lower back stays pressed to the floor the whole time — that is the exercise.'],
+  ],
+  dayA: [
+    ['A1 · Posterior', 'Glute Bridge', '3 × 12 → single-leg by week 4', 'The cornerstone of the back rehab. Builds glutes and hamstrings, decompresses the lumbar spine.'],
+    ['A2 · Core', 'Bird Dog', '3 × 8 each side · 3 s hold', 'Spinal stability without compression. Don’t let the hips rotate.'],
+    ['A3 · Squat mod', 'Wall Sit', '3 × 20–30 s', 'The squat substitute this phase. Knees at 90° with no compression load.'],
+    ['A4 · Hinge', 'Hip Hinge to Counter', '3 × 10', 'Relearns bending safely. Hands slide down the thighs; hinge at the hips, not the waist.'],
+    ['A5 · Core', 'Side Plank from Knees', '3 × 20 s each side', 'Lateral core (QL stabilisers), easier on the knees than the full version.'],
+    ['A6 · Core', 'Pallof Press', '3 × 10 each side', 'Anti-rotation core. No band? Do dead bugs instead.'],
+  ],
+  dayB: [
+    ['B1 · Push', 'Incline Push-Up', '3 × 10–15', 'Hands on a counter or sturdy table. Nail the form before moving to the floor.'],
+    ['B2 · Pull', 'Bent-Over Dumbbell Row', '3 × 10 (light)', 'Hip-hinged, back flat, core braced. Builds the upper back that supports the lower back.'],
+    ['B3 · Pull', 'Single-Arm Bench Row', '3 × 10 each arm', 'The bench supports the torso, so less lower-back demand.'],
+    ['B4 · Press', 'Standing Overhead Press', '3 × 10 (light)', 'Core braced — don’t arch the lower back to get the weight up.'],
+    ['B5 · Core', 'Bear Crawl Hold', '3 × 20 s', 'Knees hovering 2 cm off the floor. Hard on the core, zero spinal flexion.'],
+    ['B6 · Carry', "Farmer's Carry", '3 × 30 s', 'Walk tall with moderate dumbbells. Grip, core and posture together.'],
+  ],
+  lower: [
+    ['L1 · Squat', 'Goblet Squat to Box', '4 × 8–10', 'Front-loading is kinder to the knees than back squats; the box keeps depth safe.'],
+    ['L2 · Hinge', 'Romanian Deadlift', '4 × 10', 'Slight knee bend, back flat, feel the hamstrings load.'],
+    ['L3 · Lunge', 'Reverse Lunge', '3 × 8 each leg', 'Less knee shear than a forward lunge. Drive through the front heel.'],
+    ['L4 · Posterior', 'Single-Leg Glute Bridge', '3 × 10 each', 'Progressed from Phase I. Evens out left/right imbalances.'],
+    ['L5 · Calves', 'Calf Raise', '3 × 15', '2 s up, 3 s down. Add a dumbbell when bodyweight gets easy.'],
+    ['L6 · Core', 'Side Plank with Leg Lift', '3 × 30 s each', 'Hip abductor strength reduces lateral knee stress.'],
+  ],
+  upper: [
+    ['U1 · Push', 'Push-Up', '4 × submaximal', 'Stop 2–3 reps short of failure. Regress to incline if form slips.'],
+    ['U2 · Pull', 'Dumbbell Bent-Over Row', '4 × 10', 'Heavier than Phase I. Explosive pull, controlled return.'],
+    ['U3 · Press', 'Dumbbell Floor Press', '3 × 10', 'The floor stops you at a safe range. Good for the shoulders.'],
+    ['U4 · Press', 'Seated Dumbbell Shoulder Press', '3 × 10', 'Seated takes the lower back out of it. No momentum.'],
+  ],
+  conditioning: [
+    ['C1 · Power', 'Kettlebell Swing', '30 s work / 30 s rest', 'Explosive, posterior-chain dominant, kind on the knees. Drive with the hips, not the arms.'],
+    ['C2 · Complex', 'Dumbbell Complex', '5 reps each, no rest', 'Row → RDL → squat → press as one continuous flow.'],
+    ['C3 · Full body', 'Walk-Out', '30 s work / 30 s rest', 'The burpee mod: stand → hinge → walk to plank → walk back → stand. No jumping.'],
+    ['C4 · Legs', 'Weighted Step-Up', '30 s each leg', 'The jump substitute: all the cardio, none of the impact.'],
+    ['C5 · Cardio', 'Bike Sprint Intervals', '30 s all-out / 90 s easy × 8', 'Bike or rower. One session a week is enough.'],
+  ],
+  warmup: [
+    ['W1', 'March in Place', '2 min', 'Or an easy bike. Raises core temperature before loading.'],
+    ['W2', 'Cat-Cow', '× 10 slow', 'Link it to the breath.'],
+    ['W3', "World's Greatest Stretch", '× 3 each side', 'Hips, t-spine and hamstrings in one flow.'],
+    ['W4', 'Glute Bridge', '× 10', 'Gets the glutes firing before the real work.'],
+    ['W5', 'Wall Slides', '× 10', 'Back to the wall, arms in goalpost, slide up keeping contact.'],
+    ['W6', 'Bodyweight Box Squat', '× 5 slow', '3 s down to the chair, full sit, stand with control.'],
+  ],
+  cooldown: [
+    ['CD1', "Child's Pose with Side Reach", '45 s each side', 'Decompresses the lumbar spine and lengthens the QL. The most important one for the back.'],
+    ['CD2', 'Lying Figure-4 Stretch', '45 s each side', 'Piriformis and deep glutes — often the real source of "back" pain.'],
+    ['CD3', 'Couch Stretch', '45 s each side', 'Kneeling, rear foot on a chair. Directly counters anterior pelvic tilt.'],
+    ['CD4', 'Knee-to-Chest Stretch', '30 s each side', 'Gentle lumbar decompression.'],
+    ['CD5', 'Supine Spinal Twist', '45 s each side', 'Opposite shoulder stays flat — don’t force the range.'],
+    ['CD6', 'Diaphragmatic Breathing', '5 slow breaths', 'Hands on belly: 4 s in, hold 2, 6 s out.'],
+  ],
+};
+
+const FLAG = '<h4>Red flags — stop and see a doctor</h4><p>Numbness or tingling down a leg · weakness in a foot · pain that wakes you at night · pain shooting below the knee · any loss of bladder or bowel control. These need imaging, not exercise.</p>';
+
+const demoUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' exercise how to');
+
+function card([num, name, sets, note]) {
+  const el = document.createElement('div');
+  el.className = 'ex';
+  el.innerHTML = `<div class="ex-top"><span class="ex-num"></span><a class="ex-demo" target="_blank" rel="noopener">▶ Demo</a></div>
+    <div class="ex-name"></div><div class="ex-sets"></div><div class="ex-note"></div>`;
+  el.querySelector('.ex-num').textContent = num;
+  el.querySelector('.ex-demo').href = demoUrl(name);
+  el.querySelector('.ex-demo').title = `Find a video of ${name}`;
+  el.querySelector('.ex-name').textContent = name;
+  el.querySelector('.ex-sets').textContent = sets;
+  el.querySelector('.ex-note').textContent = note;
+  return el;
+}
+
+document.querySelectorAll('[data-ex]').forEach(g => EX[g.dataset.ex].forEach(e => g.appendChild(card(e))));
+document.querySelectorAll('[data-flag]').forEach(f => { f.innerHTML = FLAG; });
+
+const PARTS = [...document.querySelectorAll('.part-btn')].map(b => b.dataset.part);
+function show(part) {
+  if (!PARTS.includes(part)) part = 'overview';
+  document.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b.dataset.part === part));
+  document.querySelectorAll('.part').forEach(p => p.classList.toggle('active', p.id === 'part-' + part));
+  const url = new URL(location.href);
+  if (part === 'overview') url.searchParams.delete('part'); else url.searchParams.set('part', part);
+  history.replaceState(null, '', url);
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.part-btn').forEach(b => b.addEventListener('click', () => show(b.dataset.part)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+show(new URLSearchParams(location.search).get('part') || 'overview');
+</script>
+</body>
+</html>
